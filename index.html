@@ -1,140 +1,39 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SourceCheck — on-chain claim verification on GenLayer</title>
 <meta name="description" content="Submit a claim with evidence, challenge it with counter-evidence, and get a validator-agreed verdict from a GenLayer Intelligent Contract.">
-<style>
-:root{color-scheme:dark;--bg:#0b0e14;--card:#141a26;--line:#26314a;--text:#e8edf7;--muted:#9aa7c2;--accent:#ff7a1a}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#2a1a08,transparent),var(--bg);color:var(--text)}
-header,main,footer{max-width:980px;margin:0 auto;padding:24px}h1{font-size:44px;margin:8px 0}h2{margin-top:0}
-.sub{color:var(--muted);font-size:18px;line-height:1.5;max-width:760px}.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--muted);font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin:20px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}input,textarea{width:100%;background:#0d1220;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px;font:inherit}
-button{background:var(--accent);border:0;border-radius:10px;color:#16100a;font-weight:700;padding:12px 16px;cursor:pointer;margin-top:14px;width:100%}
-button.secondary{background:#1d2740;color:var(--text)}button:disabled{opacity:.55;cursor:wait}
-pre{background:#0d1220;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.5;max-height:520px}
-a{color:#ffb37a}.small{color:var(--muted);font-size:13px;line-height:1.5}.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.step{border:1px solid var(--line);border-radius:14px;padding:16px;background:rgba(20,26,38,.7)}.step b{color:var(--accent)}
-</style>
-</head>
-<body>
-<header>
-<span class="badge">GenLayer Studionet · Intelligent Contract · genlayer-js</span>
-<h1>SourceCheck</h1>
+<style>:root{color-scheme:dark;--bg:#0b0e14;--card:#141a26;--line:#26314a;--text:#e8edf7;--muted:#9aa7c2;--accent:#ff7a1a}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#2a1a08,transparent),var(--bg);color:var(--text)}header,main,footer{max-width:980px;margin:0 auto;padding:24px}h1{font-size:44px;margin:8px 0}.sub{color:var(--muted);font-size:18px;line-height:1.5}.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin:20px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}input,textarea{width:100%;background:#0d1220;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px;font:inherit}button{background:var(--accent);border:0;border-radius:10px;color:#16100a;font-weight:700;padding:12px 16px;cursor:pointer;margin-top:14px;width:100%}button.secondary{background:#1d2740;color:var(--text)}button:disabled{opacity:.55}pre{background:#0d1220;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:13px;max-height:520px}a{color:#ffb37a}.small{color:var(--muted);font-size:13px;line-height:1.5}.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.step{border:1px solid var(--line);border-radius:14px;padding:16px}.step b{color:var(--accent)}</style></head>
+<body><header><span class="badge">GenLayer Studionet · Intelligent Contract · genlayer-js</span><h1>SourceCheck</h1>
 <p class="sub">Adversarial claim verification on-chain. Submit a factual claim with evidence, let anyone challenge it with counter-evidence, and GenLayer validators fetch both sources and must agree on the verdict before it is stored.</p>
-<div class="steps">
-<div class="step"><b>1 · Claim</b><p class="small">A claim plus a public https evidence URL is recorded on-chain.</p></div>
-<div class="step"><b>2 · Challenge</b><p class="small">Anyone except the claimant can attach counter-evidence.</p></div>
-<div class="step"><b>3 · Adjudicate</b><p class="small">Validators fetch both pages, an LLM weighs them, and the verdict needs independent validator agreement.</p></div>
-<div class="step"><b>4 · Reputation</b><p class="small">Claimants and challengers gain or lose internal, non-transferable reputation.</p></div>
-</div>
-</header>
-<main>
-<section class="card">
-<h2>Contract</h2>
-<p class="small">This page uses a testnet burner account generated in your browser (stored only in localStorage) and funded from the Studionet faucet. Never send real funds to it. Deploy a fresh SourceCheck contract, or paste an existing contract address.</p>
-<p class="small">Burner account: <span id="account">loading SDK…</span></p>
-<label for="contract">SourceCheck contract address</label>
-<input id="contract" placeholder="0x…">
-<button id="deploy">Deploy SourceCheck to Studionet</button>
-<button id="deployMilestone" class="secondary">Deploy MilestoneJudge (companion contract)</button>
-<button id="stats" class="secondary">Read contract stats</button>
-</section>
+<div class="steps"><div class="step"><b>1 · Claim</b><p class="small">Claim + public https evidence URL recorded on-chain.</p></div><div class="step"><b>2 · Challenge</b><p class="small">Anyone except the claimant attaches counter-evidence.</p></div><div class="step"><b>3 · Adjudicate</b><p class="small">Validators fetch both pages; an LLM weighs them; verdict needs validator agreement.</p></div><div class="step"><b>4 · Reputation</b><p class="small">Internal, non-transferable reputation for claimants and challengers.</p></div></div></header>
+<main><section class="card"><h2>Contract</h2><p class="small">Testnet burner account generated in your browser (localStorage only), funded from the Studionet faucet. Never send real funds to it.</p><p class="small">Burner account: <span id="account">loading SDK…</span></p>
+<label for="contract">SourceCheck contract address</label><input id="contract" placeholder="0x…">
+<button id="deploy">Deploy SourceCheck to Studionet</button><button id="deployMilestone" class="secondary">Deploy MilestoneJudge (companion contract)</button><button id="stats" class="secondary">Read contract stats</button></section>
 <div class="grid">
-<section class="card"><h2>Submit a claim</h2>
-<label for="claim">Claim</label><textarea id="claim" rows="3">Bitcoin was created in 2008.</textarea>
-<label for="evidence">Evidence URL (https)</label><input id="evidence" value="https://en.wikipedia.org/wiki/Bitcoin">
-<button id="submitClaim">Submit claim</button></section>
-<section class="card"><h2>Challenge a claim</h2>
-<label for="challengeId">Claim ID</label><input id="challengeId" value="1">
-<label for="counter">Counter-evidence URL (https)</label><input id="counter" placeholder="https://…">
-<label for="reason">Reason</label><textarea id="reason" rows="2" placeholder="Why does this contradict the claim?"></textarea>
-<button id="challenge">Challenge claim</button></section>
-<section class="card"><h2>Adjudicate &amp; inspect</h2>
-<label for="claimId">Claim ID</label><input id="claimId" value="1">
-<button id="adjudicate">Adjudicate claim</button>
-<button id="read" class="secondary">Read claim</button>
-<p class="small">Adjudication is a consensus transaction: validators independently fetch the sources and judge. It can take a while.</p></section>
-</div>
-<section class="card"><h2>Output</h2><pre id="out">Ready.</pre></section>
-</main>
-<footer class="small">Contract source: <a href="https://github.com/kattansami6-oss/sourcecheck-genlayer/blob/main/contracts/source_check.py">contracts/source_check.py</a> · Companion: <a href="https://github.com/kattansami6-oss/genlayer-milestone-judge">MilestoneJudge</a> · Studionet chain 61999</footer>
+<section class="card"><h2>Submit a claim</h2><label for="claim">Claim</label><textarea id="claim" rows="3">Bitcoin was created in 2008.</textarea><label for="evidence">Evidence URL (https)</label><input id="evidence" value="https://en.wikipedia.org/wiki/Bitcoin"><button id="submitClaim">Submit claim</button></section>
+<section class="card"><h2>Challenge a claim</h2><label for="challengeId">Claim ID</label><input id="challengeId" value="1"><label for="counter">Counter-evidence URL (https)</label><input id="counter" placeholder="https://…"><label for="reason">Reason</label><textarea id="reason" rows="2"></textarea><button id="challenge">Challenge claim</button></section>
+<section class="card"><h2>Adjudicate &amp; inspect</h2><label for="claimId">Claim ID</label><input id="claimId" value="1"><button id="adjudicate">Adjudicate claim</button><button id="read" class="secondary">Read claim</button><p class="small">Consensus transaction; can take a while.</p></section></div>
+<section class="card"><h2>Output</h2><pre id="out">Ready.</pre></section></main>
+<footer class="small">Source: <a href="https://github.com/kattansami6-oss/sourcecheck-genlayer/blob/main/contracts/source_check.py">contracts/source_check.py</a> · Companion: <a href="https://github.com/kattansami6-oss/genlayer-milestone-judge">MilestoneJudge</a> · Studionet chain 61999</footer>
 <script type="module">
 import { createClient, createAccount } from "https://esm.sh/genlayer-js@latest";
 import { studionet } from "https://esm.sh/genlayer-js@latest/chains";
-const RPC = "https://studio.genlayer.com/api";
-const out = document.getElementById("out");
-const log = (msg, obj) => { out.textContent += "\n" + msg + (obj !== undefined ? " " + JSON.stringify(obj, (k,v)=>typeof v==="bigint"?v.toString():v, 2) : ""); out.scrollTop = out.scrollHeight; };
-function burnerKey(){ let key=localStorage.getItem("sourcecheck_burner_key"); if(!key){ const b=new Uint8Array(32); crypto.getRandomValues(b); key="0x"+[...b].map(x=>x.toString(16).padStart(2,"0")).join(""); localStorage.setItem("sourcecheck_burner_key",key);} return key; }
-const account = createAccount(burnerKey());
-const client = createClient({ chain: studionet, account });
-document.getElementById("account").textContent = account.address;
-const saved = localStorage.getItem("sourcecheck_contract"); if (saved) document.getElementById("contract").value = saved;
-async function rpc(method, params){ const res=await fetch(RPC,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})}); return res.json(); }
-async function fund(){ log("Requesting Studionet faucet funds for", account.address); const res=await rpc("sim_fundAccount",[account.address,10000000000000000000]); log("Faucet response:",res); }
-async function fees(){
-  const estimate = await client.estimateTransactionFees({
-    leaderTimeunitsAllocation: 125n,
-    validatorTimeunitsAllocation: 250n,
-    executionBudgetPerRound: 900000n,
-    totalMessageFees: 0n,
-    appealRounds: 1n,
-    rotations: [1n, 1n]
-  });
-  log("Fee estimate:", estimate);
-  return { distribution: estimate.distribution, feeValue: estimate.feeValue };
-}
-async function waitReceipt(hash){
-  try { return await client.waitForTransactionReceipt({ hash, status: "FINALIZED", interval: 3000, retries: 60 }); }
-  catch(e){ log("waitForTransactionReceipt note:", String(e).slice(0,400)); }
-  for(let i=0;i<40;i++){
-    const res = await rpc("gen_getTransactionReceipt",[hash]);
-    log("Receipt poll "+(i+1)+":", res.result ? (res.result.status || res.result) : res);
-    if(res.result && /FINAL|ACCEPT/i.test(JSON.stringify(res.result.status||""))) return res.result;
-    await new Promise(r=>setTimeout(r,4000));
-  }
-  return null;
-}
-function findAddress(obj){
-  const text = JSON.stringify(obj||{});
-  const labelled = text.match(/"(?:contractAddress|contract_address|address|to)"\s*:\s*"(0x[0-9a-fA-F]{40})"/);
-  if(labelled) return labelled[1];
-  const all = text.match(/0x[0-9a-fA-F]{40}/g)||[];
-  return all.find(a=>a.toLowerCase()!==account.address.toLowerCase())||null;
-}
-async function deploy(codeUrl,label,saveAs){
-  await fund();
-  log("Fetching "+label+" source…");
-  const code = await (await fetch(codeUrl)).text();
-  log("Deploying "+label+" ("+code.length+" chars)…");
-  const hash = await client.deployContract({ code, args: [], fees: await fees() });
-  log(label+" deploy tx:",hash);
-  log("Explorer tx: https://explorer-studio.genlayer.com/tx/"+hash);
-  const receipt = await waitReceipt(hash);
-  log(label+" receipt:",receipt);
-  const address = findAddress(receipt);
-  if(address){
-    log(label+" contract address:",address);
-    log("Explorer: https://explorer-studio.genlayer.com/address/"+address);
-    log("Studio: https://studio.genlayer.com/?import-contract="+address);
-    if(saveAs){ document.getElementById("contract").value=address; localStorage.setItem("sourcecheck_contract",address); }
-  } else log("Could not extract contract address; open the explorer tx link above.");
-  return {hash,address};
-}
-const contractAddress=()=>{ const v=document.getElementById("contract").value.trim(); if(!/^0x[0-9a-fA-F]{40}$/.test(v)) throw new Error("Enter or deploy a contract address first."); localStorage.setItem("sourcecheck_contract",v); return v; };
-async function write(functionName,args){
-  await fund();
-  const hash = await client.writeContract({ address: contractAddress(), functionName, args, value: 0n, fees: await fees() });
-  log(functionName+" tx:",hash);
-  log("Explorer tx: https://explorer-studio.genlayer.com/tx/"+hash);
-  const receipt = await waitReceipt(hash);
-  log(functionName+" receipt:",receipt);
-  return hash;
-}
-async function read(functionName,args){ const result=await client.readContract({address:contractAddress(),functionName,args}); log(functionName+" result:",result); return result; }
-const on=(id,fn)=>document.getElementById(id).addEventListener("click",async(event)=>{ const btn=event.currentTarget; btn.disabled=true; try{ await fn(); }catch(e){ log("Error:",String(e&&e.message||e)); } btn.disabled=false; });
+const RPC="https://studio.genlayer.com/api"; const out=document.getElementById("out");
+const log=(m,o)=>{out.textContent+="\n"+m+(o!==undefined?" "+JSON.stringify(o,(k,v)=>typeof v==="bigint"?v.toString():v,2):"");out.scrollTop=out.scrollHeight;};
+function burnerKey(){let k=localStorage.getItem("sourcecheck_burner_key");if(!k){const b=new Uint8Array(32);crypto.getRandomValues(b);k="0x"+[...b].map(x=>x.toString(16).padStart(2,"0")).join("");localStorage.setItem("sourcecheck_burner_key",k);}return k;}
+const account=createAccount(burnerKey()); const client=createClient({chain:studionet,account});
+document.getElementById("account").textContent=account.address;
+const saved=localStorage.getItem("sourcecheck_contract"); if(saved)document.getElementById("contract").value=saved;
+async function rpc(method,params){const r=await fetch(RPC,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});return r.json();}
+async function fund(){log("Requesting faucet funds for",account.address);log("Faucet:",await rpc("sim_fundAccount",[account.address,100000000000000000000]));}
+async function fees(){const e=await client.estimateTransactionFees({leaderTimeunitsAllocation:1000n,validatorTimeunitsAllocation:2000n,executionBudgetPerRound:2000000000000000n,totalMessageFees:0n,appealRounds:1n,rotations:[1n,1n]});log("Fee estimate feeValue:",e.feeValue);return{distribution:e.distribution,feeValue:e.feeValue};}
+async function waitReceipt(hash){try{return await client.waitForTransactionReceipt({hash,status:"FINALIZED",interval:3000,retries:60});}catch(e){log("wait note:",String(e).slice(0,300));}for(let i=0;i<40;i++){const r=await rpc("gen_getTransactionReceipt",[hash]);log("Receipt poll "+(i+1)+":",r.result?(r.result.status||r.result):r);if(r.result&&/FINAL|ACCEPT/i.test(JSON.stringify(r.result.status||"")))return r.result;await new Promise(s=>setTimeout(s,4000));}return null;}
+function findAddress(o){const t=JSON.stringify(o||{});const m=t.match(/"(?:contractAddress|contract_address|address|to)"\s*:\s*"(0x[0-9a-fA-F]{40})"/);if(m)return m[1];const all=t.match(/0x[0-9a-fA-F]{40}/g)||[];return all.find(a=>a.toLowerCase()!==account.address.toLowerCase())||null;}
+async function deploy(url,label,save){await fund();log("Fetching "+label+"…");const code=await(await fetch(url)).text();log("Deploying "+label+" ("+code.length+" chars)…");const hash=await client.deployContract({code,args:[],fees:await fees()});log(label+" deploy tx:",hash);log("Explorer tx: https://explorer-studio.genlayer.com/tx/"+hash);const receipt=await waitReceipt(hash);log(label+" receipt:",receipt);const address=findAddress(receipt);if(address){log(label+" contract address:",address);log("Explorer: https://explorer-studio.genlayer.com/address/"+address);log("Studio: https://studio.genlayer.com/?import-contract="+address);if(save){document.getElementById("contract").value=address;localStorage.setItem("sourcecheck_contract",address);}}else log("Address not in receipt; open explorer tx.");return{hash,address};}
+const contractAddress=()=>{const v=document.getElementById("contract").value.trim();if(!/^0x[0-9a-fA-F]{40}$/.test(v))throw new Error("Deploy or enter a contract address first.");localStorage.setItem("sourcecheck_contract",v);return v;};
+async function write(fn,args){await fund();const hash=await client.writeContract({address:contractAddress(),functionName:fn,args,value:0n,fees:await fees()});log(fn+" tx:",hash);log("Explorer tx: https://explorer-studio.genlayer.com/tx/"+hash);log(fn+" receipt:",await waitReceipt(hash));return hash;}
+async function read(fn,args){const r=await client.readContract({address:contractAddress(),functionName:fn,args});log(fn+" result:",r);return r;}
+const on=(id,fn)=>document.getElementById(id).addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;try{await fn();}catch(err){log("Error:",String(err&&err.message||err));}b.disabled=false;});
 on("deploy",()=>deploy("contracts/source_check.py","SourceCheck",true));
 on("deployMilestone",()=>deploy("https://raw.githubusercontent.com/kattansami6-oss/genlayer-milestone-judge/main/contracts/milestone_judge.py","MilestoneJudge",false));
 on("stats",()=>read("get_stats_json",[]));
@@ -142,7 +41,5 @@ on("submitClaim",()=>write("submit_claim",[document.getElementById("claim").valu
 on("challenge",()=>write("challenge_claim",[document.getElementById("challengeId").value,document.getElementById("counter").value,document.getElementById("reason").value]));
 on("adjudicate",()=>write("adjudicate_claim",[document.getElementById("claimId").value]));
 on("read",()=>read("get_claim_json",[document.getElementById("claimId").value]));
-log("SDK ready. Burner account:",account.address);
-</script>
-</body>
-</html>
+log("SDK ready. Burner:",account.address);
+</script></body></html>
