@@ -38,3 +38,13 @@ Network: Studionet, chain ID 61999, RPC `https://studio.genlayer.com/api`. Explo
 - Inputs are length-bounded; fetched pages are truncated to 10,000 characters per source.
 - The browser burner key is testnet-only and stored in localStorage; never send real funds to it.
 - Verdicts are normalised deterministically (whitelist + clamped confidence) identically by every validator.
+
+## Deployed contract (Studionet)
+
+- Address: `0x5c024Bc1ebC77c825165ffE435dc1A8543D44bA4`
+- Explorer: https://explorer-studio.genlayer.com/address/0x5c024Bc1ebC77c825165ffE435dc1A8543D44bA4
+- Studio: open [GenLayer Studio](https://studio.genlayer.com) and import the contract by the address above to interact with the deployed instance.
+
+### On-chain demo verdict
+
+Claim #1, "Bitcoin was created in 2008." (evidence: https://en.wikipedia.org/wiki/Bitcoin), was adjudicated on Studionet. The stored verdict is `INSUFFICIENT_EVIDENCE` with confidence 96: validators found the fetched Wikipedia excerpt was page metadata rather than article text establishing the creation date, and its "Currencies introduced in 2009" category concerns introduction, not creation. Adjudication transaction (FINALIZED, Accepted): https://explorer-studio.genlayer.com/tx/0xc886bb7d0339133deb1cf5afb981e7618aabb617bc9608b2855ee1e31b4d8f21
